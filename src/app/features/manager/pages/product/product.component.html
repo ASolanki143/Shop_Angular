@@ -1,0 +1,110 @@
+<div class="container mt-5">
+    <h2 class="mb-4">Product Management</h2>
+    <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#productModal" (click)="openAddModal()">
+        ➕ Add Product
+    </button>
+
+    @if(loading()){
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    }
+
+    @if(errorMessage){
+    <div class="alert alert-danger" role="alert">
+        {{ errorMessage }}
+    </div>
+    }
+
+    @if(!loading() && !errorMessage){
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th>Price (₹)</th>
+                <th>Quantity</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let prod of products">
+                <td>{{ prod.productID }}</td>
+                <td>{{ prod.productName }}</td>
+                <td>{{ prod.price | currency : 'INR'}}</td>
+                <td>{{ prod.quantity }}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#productModal"
+                        (click)="openEditModal(prod)">
+                        Edit
+                    </button>
+                    <button class="btn btn-danger btn-sm ms-2" (click)="deleteProduct(prod.productID)">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    }
+</div>
+
+<!-- Single Add/Edit Modal -->
+<!-- Single Add/Edit Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Add #productForm="ngForm" -->
+            <form #productForm="ngForm" (ngSubmit)="productForm.valid && saveProduct()">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {{ modalMode === 'add' ? 'Add Product' : 'Edit Product' }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" id="productModalClose"></button>
+                </div>
+                <div class="modal-body">
+
+                    <!-- Product Name -->
+                    <div class="mb-3">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" class="form-control" [(ngModel)]="formProductName" name="productName" required
+                            #productNameCtrl="ngModel">
+                        <div class="text-danger small" *ngIf="productNameCtrl.invalid && productNameCtrl.touched">
+                            Product Name is required
+                        </div>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="mb-3">
+                        <label class="form-label">Price (₹)</label>
+                        <input type="number" class="form-control" [(ngModel)]="formPrice" name="price" required min="0.01"
+                            step="0.01" #priceCtrl="ngModel">
+                        <div class="text-danger small" *ngIf="priceCtrl.invalid && priceCtrl.touched">
+                            Price is required and must be greater than 0
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-control" [(ngModel)]="formQuantity" name="quantity" required
+                            min="1" #quantityCtrl="ngModel">
+                        <div class="text-danger small" *ngIf="quantityCtrl.invalid && quantityCtrl.touched">
+                            Quantity is required and must be at least 1
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <!-- Disable button if form is invalid -->
+                    <button type="submit" class="btn" [ngClass]="modalMode === 'add' ? 'btn-success' : 'btn-primary'"
+                        [disabled]="productForm.invalid">
+                        {{ modalMode === 'add' ? 'Add' : 'Save Changes' }}
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

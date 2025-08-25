@@ -1,0 +1,28 @@
+<div class="container d-flex justify-content-center align-items-center vh-100">
+  <div class="card p-4 shadow rounded" style="width: 350px;">
+    <h3 class="text-center mb-4">Login</h3>
+
+    <div *ngIf="errorMsg()" class="text-danger mb-3">{{ errorMsg() }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input class="form-control" formControlName="UserName" placeholder="Enter username" id="UserName">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <input [type]="showPassword() ? 'text' : 'password'" class="form-control" formControlName="Password" placeholder="Enter password" id="Password">
+          <button type="button" class="btn btn-outline-secondary" (click)="toggle()">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="d-grid">
+        <button class="btn btn-primary" type="submit" >Login</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,66 @@
+<div class="container mt-4">
+    <h2>My Cart</h2>
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>Product Name</th>
+                <th>Price (₹)</th>
+                <th>Quantity</th>
+                <th>Total Amount (₹)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="cartTableBody">
+            @for (item of cartItems(); track $index) {
+            <tr>
+                <td>{{item.productName}}</td>
+                <td>{{item.price | currency : 'INR'}}</td>
+                <td>{{item.quantity}}</td>
+                <td>{{item.totalAmount | currency : 'INR'}}</td>
+                <td>
+                    <!-- Remove -->
+                    <button class="btn btn-sm btn-danger" (click)="removeCartItem(item.cartItemID || 0)">Remove</button>
+
+                    <!-- Update Quantity -->
+                    <button class="btn btn-sm btn-primary ms-2" (click)="openUpdateModal(item)" data-bs-toggle="modal"
+                        data-bs-target="#updateQtyModal">
+                        Update Quantity
+                    </button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Cart Summary -->
+    <div class="text-end mt-3">
+        <h4>Total: {{totalAmount() | currency : 'INR'}}</h4>
+        <button class="btn btn-success" id="checkoutBtn" (click)="createInvoice()">Proceed to Checkout</button>
+    </div>
+</div>
+
+<!-- Update Quantity Modal -->
+<div class="modal fade" id="updateQtyModal" tabindex="-1" aria-labelledby="updateQtyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="updateQtyModalLabel">Update Quantity</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalCartProductName">{{selectedCartItem?.productName}}</p>
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-outline-secondary me-2" (click)="decreaseModalQuantity()">-</button>
+                    <input type="number" class="form-control w-25 text-center" [value]="modalQuantity()" min="1">
+                    <button class="btn btn-outline-secondary ms-2" (click)="increaseModalQuantity()">+</button>
+                </div>
+                <small class="text-muted">Price: {{selectedCartItem?.price | currency:'INR'}}</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" (click)="confirmUpdateQuantity()" data-bs-dismiss="modal">
+                    Update
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

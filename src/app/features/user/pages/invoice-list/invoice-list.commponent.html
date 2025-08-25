@@ -1,0 +1,78 @@
+<div class="container mt-5">
+  <h2 class="mb-4">My Invoices</h2>
+
+  @if (loading()) {
+    <div class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  }
+
+  @if (!loading() && invoices.length > 0) {
+    <table class="table table-bordered table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Created Date</th>
+          <th>Invoice Item Count</th>
+          <th>Total Amount</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (invoice of invoices; track invoice.invoiceID) {
+          <tr>
+            <td>{{ invoice.createdDate | date : 'dd/MM/yyyy' }}</td>
+            <td>{{ invoice.invoiceItemCount }}</td>
+            <td>{{ invoice.totalAmount | currency : 'INR' }}</td>
+            <td>
+              <button type="button" 
+        class="btn btn-info btn-sm" 
+        (click)="showInvoiceItems(invoice.invoiceID)">
+  Show Items
+</button>
+
+            </td>
+          </tr>
+
+          <!-- Show invoice items if this invoice is selected -->
+          @if (currentInvoiceId() === invoice.invoiceID) {
+            <tr>
+              <td colspan="4">
+                @if (invoiceItems().length === 0) {
+                  <h5 class="text-danger text-center">No invoice items found</h5>
+                }
+                @else {
+                  <table class="table table-sm table-bordered mt-3">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Product Name</th>
+                        <th>Price (₹)</th>
+                        <th>Quantity</th>
+                        <th>Total (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of invoiceItems(); track $index) {
+                        <tr>
+                          <td>{{ item.productName }}</td>
+                          <td>{{ item.price | currency : 'INR' }}</td>
+                          <td>{{ item.quantity }}</td>
+                          <td>{{ item.totalAmount | currency : 'INR' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (!loading() && invoices.length === 0) {
+    <p class="text-center text-danger mt-3">No invoices available.</p>
+  }
+</div>
